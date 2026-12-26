@@ -2,13 +2,25 @@
 Run:  pip install streamlit pandas
       streamlit run app.py
 """
+import os
 import sqlite3
 from datetime import date
 
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="Tiles Portal", layout="wide")
+APP_NAME = "AJU Tiles"  # yahan apna naam likhein
+
+st.set_page_config(page_title=APP_NAME, layout="wide")
+BACKGROUND = "#EAF2FF"  # halka neela; rang yahan badlein
+st.markdown(f"""<style>
+.stApp, [data-testid="stHeader"] {{background-color: {BACKGROUND};}}
+.stApp h1, .stApp h2, .stApp h3, .stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stRadio"] p, .stApp [data-testid="stMetric"] * {{color: #111827;}}
+</style>""", unsafe_allow_html=True)
+if os.path.exists("logo.png"):
+    st.logo("logo.png", size="large")
+st.title(APP_NAME)
 
 
 def db():
@@ -151,5 +163,8 @@ def quotation():
 
 pages = {"Sales Orders": new_order, "Dispatch Entry": dispatch_entry,
          "Order Pipeline": order_list, "Quotation": quotation}
-choice = st.sidebar.radio("Navigate", list(pages))
-pages[choice]()
+page_area = st.container()  # page upar dikhega
+st.divider()
+choice = st.radio("Navigate", list(pages), horizontal=True)  # menu neeche
+with page_area:
+    pages[choice]()
